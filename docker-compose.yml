@@ -1,0 +1,40 @@
+# Vulnerable Chatbot - Docker Compose Configuration
+# Author: mohelobeid (https://github.com/mohelobeid)
+#
+# ⚠️ WARNING: This configuration is intentionally insecure for security testing.
+
+version: '3.8'
+
+services:
+  vulnerable-chatbot:
+    build: .
+    container_name: vulnerable-chatbot
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=True
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./app:/app/app
+      - ./frontend:/app/frontend
+    restart: unless-stopped
+    networks:
+      - chatbot-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+networks:
+  chatbot-network:
+    driver: bridge
+
+volumes:
+  chatbot-data:
+    driver: local
+
